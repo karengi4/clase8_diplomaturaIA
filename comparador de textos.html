@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Qué cambió en este texto? — Comparador de textos</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <h1>¿Qué cambió en este texto?</h1>
+      <p>Comparador de textos para revisar versiones de resoluciones, borradores o documentos — todo se procesa en tu navegador y nada queda guardado al cerrar.</p>
+    </header>
+
+    <section class="card no-print">
+      <div class="inputs-grid">
+        <div>
+          <div class="panel-top">
+            <label class="panel-title" for="textoOriginal">Versión original</label>
+            <div class="panel-meta">
+              <span id="contadorOriginal">0 palabras</span>
+              <label class="file-btn" for="archivoOriginal">Cargar archivo</label>
+              <input type="file" id="archivoOriginal" accept=".txt,.docx" hidden />
+            </div>
+          </div>
+          <textarea id="textoOriginal" placeholder="Pegá acá el modelo o versión anterior..."></textarea>
+          <div class="error-msg" id="errorOriginal" role="alert"></div>
+        </div>
+
+        <div>
+          <div class="panel-top">
+            <label class="panel-title" for="textoNuevo">Versión nueva</label>
+            <div class="panel-meta">
+              <span id="contadorNuevo">0 palabras</span>
+              <label class="file-btn" for="archivoNuevo">Cargar archivo</label>
+              <input type="file" id="archivoNuevo" accept=".txt,.docx" hidden />
+            </div>
+          </div>
+          <textarea id="textoNuevo" placeholder="Pegá acá la nueva versión con tus cambios..."></textarea>
+          <div class="error-msg" id="errorNuevo" role="alert"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-bar no-print">
+      <div class="controls-row">
+        <div class="control-group">
+          <label for="nivelComparacion"><strong>Nivel de comparación:</strong></label>
+          <select id="nivelComparacion">
+            <option value="words" selected>Por palabra</option>
+            <option value="sentences">Por oración</option>
+            <option value="lines">Por línea</option>
+          </select>
+        </div>
+
+        <div class="checks">
+          <label><input type="checkbox" id="ignorarMayusculas" /> Ignorar mayúsculas y minúsculas</label>
+          <label><input type="checkbox" id="ignorarEspacios" /> Ignorar espacios extra y saltos de línea</label>
+          <label><input type="checkbox" id="ignorarPuntuacion" /> Ignorar signos de puntuación</label>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnComparar">Comparar</button>
+          <button type="button" class="btn btn-secondary" id="btnIntercambiar">Intercambiar textos</button>
+          <button type="button" class="btn btn-secondary" id="btnCargarEjemplo">Cargar ejemplo</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="btnCopiarLimpia">Copiar versión nueva limpia</button>
+          <button type="button" class="btn btn-secondary" id="btnImprimir">Imprimir comparación</button>
+          <button type="button" class="btn btn-coral" id="btnDescargarHtml">Descargar comparación</button>
+        </div>
+      </div>
+      <div class="status-toast" id="mensajeEstado" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="seccionResultados">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Palabras agregadas</span>
+          <span class="stat-value" id="statAgregadas">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Palabras eliminadas</span>
+          <span class="stat-value" id="statEliminadas">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Palabras sin cambios</span>
+          <span class="stat-value" id="statSinCambios">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Similitud</span>
+          <span class="stat-value" id="statSimilitud">0,00%</span>
+        </div>
+      </div>
+
+      <div class="result-toolbar no-print">
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="btnVistaUnificada">Vista: Unificada</button>
+          <button type="button" class="btn btn-secondary" id="btnVistaLado">Vista: Lado a lado</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="btnAnterior">Cambio anterior</button>
+          <button type="button" class="btn btn-secondary" id="btnSiguiente">Cambio siguiente</button>
+          <span id="contadorCambios" style="align-self:center; font-size:0.88rem; color:var(--text-muted); font-weight:600;">0 cambios</span>
+        </div>
+      </div>
+
+      <div id="vistaUnificada" class="unified-view"></div>
+
+      <div id="vistaLadoALado" class="side-by-side-view">
+        <div class="side-col" id="colOriginal">
+          <h3>Versión original</h3>
+          <div id="contenidoOriginal"></div>
+        </div>
+        <div class="side-col" id="colNueva">
+          <h3>Versión nueva</h3>
+          <div id="contenidoNuevo"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
